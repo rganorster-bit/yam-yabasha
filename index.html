@@ -2,53 +2,108 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ים יבשה</title>
 
 <style>
 body{
-    font-family:Arial;
-    text-align:center;
-    background:#f2f7ff;
-    margin-top:80px;
+    margin:0;
+    padding:0;
+    background:#eaf6ff;
+    font-family:Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    flex-direction:column;
 }
 
 h1{
-    font-size:70px;
+    font-size:55px;
+    color:#004b87;
+    margin-bottom:30px;
+}
+
+#word{
+    font-size:85px;
+    font-weight:bold;
+    color:#222;
+    margin-bottom:40px;
 }
 
 button{
-    font-size:26px;
-    padding:15px 35px;
-    margin:15px;
+    font-size:28px;
+    padding:16px 40px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
 }
 </style>
 
 </head>
+
 <body>
 
-<h1 id="word">לחצו התחל</h1>
+<h1>ים - יבשה</h1>
 
-<button onclick="startGame()">▶️ התחל</button>
-<button onclick="stopGame()">⏹ עצור</button>
+<div id="word">מתחילים...</div>
+
+<button onclick="stopGame()">עצור</button>
 
 <script>
 
-let running=false;
+let running = true;
+let startTime = Date.now();
 
-function speak(text){
+function getDelay(){
 
-    document.getElementById("word").innerHTML=text;
+    let seconds = (Date.now() - startTime)/1000;
 
-    const speech=new SpeechSynthesisUtterance(text);
+    if(seconds < 30){
+
+        return 1000 + Math.random()*2000;
+
+    }else if(seconds < 60){
+
+        return 300 + Math.random()*700;
+
+    }else if(seconds < 90){
+
+        return 200 + Math.random()*400;
+
+    }else{
+
+        return 100 + Math.random()*300;
+
+    }
+
+}
+
+function speakWord(){
+
+    if(!running) return;
+
+    const words=["ים","יבשה"];
+
+    const word=words[Math.floor(Math.random()*words.length)];
+
+    document.getElementById("word").innerHTML=word;
+
+    speechSynthesis.cancel();
+
+    const speech=new SpeechSynthesisUtterance(word);
+
     speech.lang="he-IL";
+
+    speech.rate=1;
+
+    speech.pitch=1;
 
     speech.onend=function(){
 
         if(running){
 
-            const delay=700+Math.random()*1800;
-
-            setTimeout(nextWord,delay);
+            setTimeout(speakWord,getDelay());
 
         }
 
@@ -58,33 +113,21 @@ function speak(text){
 
 }
 
-function nextWord(){
-
-    const words=["ים","יבשה"];
-
-    const randomWord=words[Math.floor(Math.random()*2)];
-
-    speak(randomWord);
-
-}
-
-function startGame(){
-
-    if(running) return;
-
-    running=true;
-
-    nextWord();
-
-}
-
 function stopGame(){
 
     running=false;
 
     speechSynthesis.cancel();
 
+    document.getElementById("word").innerHTML="המשחק נעצר";
+
 }
+
+window.onload=function(){
+
+    setTimeout(speakWord,1000);
+
+};
 
 </script>
 
