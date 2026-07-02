@@ -3,113 +3,171 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>ים יבשה</title>
 
 <style>
+
 body{
     margin:0;
-    padding:0;
-    background:#eaf6ff;
+    background:#dff4ff;
     font-family:Arial,sans-serif;
     display:flex;
     justify-content:center;
     align-items:center;
-    height:100vh;
     flex-direction:column;
+    height:100vh;
+    text-align:center;
 }
 
 h1{
-    font-size:55px;
-    color:#004b87;
-    margin-bottom:30px;
+    font-size:60px;
+    color:#004c80;
 }
 
 #word{
-    font-size:85px;
+    font-size:90px;
     font-weight:bold;
+    margin:40px;
     color:#222;
-    margin-bottom:40px;
 }
 
 button{
     font-size:28px;
-    padding:16px 40px;
+    padding:18px 40px;
+    margin:12px;
     border:none;
     border-radius:12px;
     cursor:pointer;
 }
+
+#start{
+    background:#2ecc71;
+    color:white;
+}
+
+#stop{
+    background:#e74c3c;
+    color:white;
+}
+
 </style>
 
 </head>
 
 <body>
 
-<h1>ים - יבשה</h1>
+<h1>🌊 ים - יבשה 🌴</h1>
 
-<div id="word">מתחילים...</div>
+<div id="word">לחצו על התחל</div>
 
-<button onclick="stopGame()">עצור</button>
+<button id="start" onclick="startGame()">▶ התחל משחק</button>
+
+<button id="stop" onclick="stopGame()">■ עצור</button>
 
 <script>
 
-let running = true;
-let startTime = Date.now();
+let running=false;
+let startTime;
 
-function getDelay(){
+const synth=window.speechSynthesis;
 
-    let seconds = (Date.now() - startTime)/1000;
+function randomDelay(){
 
-    if(seconds < 30){
+    let seconds=(Date.now()-startTime)/1000;
 
-        return 1000 + Math.random()*2000;
+    // 30 שניות ראשונות
+    if(seconds<30){
 
-    }else if(seconds < 60){
-
-        return 300 + Math.random()*700;
-
-    }else if(seconds < 90){
-
-        return 200 + Math.random()*400;
-
-    }else{
-
-        return 100 + Math.random()*300;
+        return 500+Math.random()*700;
 
     }
 
+    // אחרי 30 שניות
+
+    return 200+Math.random()*300;
+
 }
 
-function speakWord(){
+function speak(){
 
     if(!running) return;
 
-    const words=["ים","יבשה"];
+    let words=["ים","יבשה"];
 
-    const word=words[Math.floor(Math.random()*words.length)];
+    let word=words[Math.floor(Math.random()*2)];
 
     document.getElementById("word").innerHTML=word;
 
-    speechSynthesis.cancel();
+    let utter=new SpeechSynthesisUtterance(word);
 
-    const speech=new SpeechSynthesisUtterance(word);
+    utter.lang="he-IL";
 
-    speech.lang="he-IL";
+    utter.rate=1.2;
 
-    speech.rate=1;
+    utter.pitch=1;
 
-    speech.pitch=1;
-
-    speech.onend=function(){
+    utter.onend=function(){
 
         if(running){
 
-            setTimeout(speakWord,getDelay());
+            setTimeout(speak,randomDelay());
 
         }
 
-    };
+    }
 
-    speechSynthesis.speak(speech);
+    synth.speak(utter);
+
+}
+
+function countdown(){
+
+    let nums=["3","2","1","התחל!"];
+
+    let i=0;
+
+    function next(){
+
+        document.getElementById("word").innerHTML=nums[i];
+
+        let u=new SpeechSynthesisUtterance(nums[i]);
+
+        u.lang="he-IL";
+
+        u.onend=function(){
+
+            i++;
+
+            if(i<nums.length){
+
+                next();
+
+            }else{
+
+                startTime=Date.now();
+
+                speak();
+
+            }
+
+        }
+
+        synth.speak(u);
+
+    }
+
+    next();
+
+}
+
+function startGame(){
+
+    synth.cancel();
+
+    running=true;
+
+    countdown();
 
 }
 
@@ -117,17 +175,11 @@ function stopGame(){
 
     running=false;
 
-    speechSynthesis.cancel();
+    synth.cancel();
 
-    document.getElementById("word").innerHTML="המשחק נעצר";
+    document.getElementById("word").innerHTML="נעצר";
 
 }
-
-window.onload=function(){
-
-    setTimeout(speakWord,1000);
-
-};
 
 </script>
 
