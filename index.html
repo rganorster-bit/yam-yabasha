@@ -1,1 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>ים יבשה</title>
 
+<style>
+body{
+    font-family:Arial;
+    text-align:center;
+    background:#f2f7ff;
+    margin-top:80px;
+}
+
+h1{
+    font-size:70px;
+}
+
+button{
+    font-size:26px;
+    padding:15px 35px;
+    margin:15px;
+}
+</style>
+
+</head>
+<body>
+
+<h1 id="word">לחצו התחל</h1>
+
+<button onclick="startGame()">▶️ התחל</button>
+<button onclick="stopGame()">⏹ עצור</button>
+
+<script>
+
+let running=false;
+
+function speak(text){
+
+    document.getElementById("word").innerHTML=text;
+
+    const speech=new SpeechSynthesisUtterance(text);
+    speech.lang="he-IL";
+
+    speech.onend=function(){
+
+        if(running){
+
+            const delay=700+Math.random()*1800;
+
+            setTimeout(nextWord,delay);
+
+        }
+
+    };
+
+    speechSynthesis.speak(speech);
+
+}
+
+function nextWord(){
+
+    const words=["ים","יבשה"];
+
+    const randomWord=words[Math.floor(Math.random()*2)];
+
+    speak(randomWord);
+
+}
+
+function startGame(){
+
+    if(running) return;
+
+    running=true;
+
+    nextWord();
+
+}
+
+function stopGame(){
+
+    running=false;
+
+    speechSynthesis.cancel();
+
+}
+
+</script>
+
+</body>
+</html>
